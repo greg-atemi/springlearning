@@ -9,18 +9,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CategoryController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -29,11 +27,17 @@ class CategoryControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
-
     @MockitoBean
     private CategoryService categoryService;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UserDetailsService userDetailsService;
+
+    @MockitoBean
+    private JwtAuthFilter jwtAuthFilter;
 
     private Category mockCategory;
 
@@ -42,6 +46,7 @@ class CategoryControllerTest {
         mockCategory = new Category();
         mockCategory.setId(1);
         mockCategory.setName("Electronics");
+        mockCategory.setImageUrl("http://img/electronics.png");
     }
 
     @Test
@@ -50,7 +55,9 @@ class CategoryControllerTest {
 
         mockMvc.perform(get("/api/category"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].name").value("Electronics"));
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].name").value("Electronics"))
+                .andExpect(jsonPath("$[0].imageUrl").value("http://img/electronics.png"));
     }
 
     @Test
@@ -80,39 +87,8 @@ class CategoryControllerTest {
     }
 
     @Test
-    void POST_category_ShouldReturn200_WhenAdded() throws Exception {
-        doNothing().when(categoryService).addCategory(any(Category.class));
-
-        mockMvc.perform(post("/api/category")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(mockCategory)))
-                .andExpect(status().isOk());
+    void GET_categoryById_ShouldReturn400_WhenIdIsNotANumber() throws Exception {
+        mockMvc.perform(get("/api/category/abc"))
+                .andExpect(status().isBadRequest());
     }
-
-    @Test
-    void PUT_category_ShouldReturn200_WhenUpdated() throws Exception {
-        doNothing().when(categoryService).updateCategoryById(any(Category.class));
-
-        mockMvc.perform(put("/api/category")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(mockCategory)))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void DELETE_category_ShouldReturn200_WhenDeleted() throws Exception {
-        doNothing().when(categoryService).deleteCategoryById(1);
-
-        mockMvc.perform(delete("/api/category/1"))
-                .andExpect(status().isOk());
-    }
-
-    @MockitoBean
-    private JwtService jwtService;
-
-    @MockitoBean
-    private UserDetailsService userDetailsService;
-
-    @MockitoBean
-    private JwtAuthFilter jwtAuthFilter;
 }

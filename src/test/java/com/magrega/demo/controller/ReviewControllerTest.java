@@ -1,28 +1,26 @@
 package com.magrega.demo.controller;
 
-import com.magrega.demo.dto.review.CreateReviewDTO;
+import com.magrega.demo.dto.review.ReviewsResponse;
 import com.magrega.demo.filter.JwtAuthFilter;
-import com.magrega.demo.model.Review;
 import com.magrega.demo.service.JwtService;
 import com.magrega.demo.service.ReviewService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import tools.jackson.databind.ObjectMapper;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @AutoConfigureMockMvc(addFilters = false)
 @WebMvcTest(ReviewController.class)
@@ -37,77 +35,59 @@ class ReviewControllerTest {
     @MockitoBean
     private JwtAuthFilter jwtAuthFilter;
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
     @MockitoBean
     private ReviewService reviewService;
 
-    private Review mockReview;
-    private CreateReviewDTO mockRequest;
-
-    @BeforeEach
-    void setUp() {
-        mockReview = new Review();
-        mockReview.setId(1);
-        mockReview.setRating(5);
-        mockReview.setComment("Excellent phone!");
-
-        mockRequest = new CreateReviewDTO();
-        mockRequest.setUserId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
-        mockRequest.setProductId(1);
-        mockRequest.setRating(5);
-        mockRequest.setComment("Excellent phone!");
-    }
+    @Autowired
+    private MockMvc mockMvc;
 
     @Test
-    void GET_reviews_ShouldReturn200_WithReviewList() throws Exception {
-        when(reviewService.getReviews()).thenReturn(List.of(mockReview));
+    void GET_productReviews_ShouldReturn200_WithSummaryAndEmptyList() throws Exception {
+        when(reviewService.getForProduct(1))
+                .thenReturn(new ReviewsResponse(0.0, 0L, List.of()));
 
-        mockMvc.perform(get("/api/review"))
+        mockMvc.perform(get("/api/products/1/reviews"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].rating").value(5))
-                .andExpect(jsonPath("$[0].comment").value("Excellent phone!"));
+                .andExpect(jsonPath("$.averageRating").value(0.0))
+                .andExpect(jsonPath("$.reviewCount").value(0))
+                .andExpect(jsonPath("$.reviews").isArray())
+                .andExpect(jsonPath("$.reviews").isEmpty());
     }
 
     @Test
-    void GET_reviews_ShouldReturn200_WithEmptyList() throws Exception {
-        when(reviewService.getReviews()).thenReturn(List.of());
+    void GET_productReviews_ShouldReturnAverageAndCount() throws Exception {
+        when(reviewService.getForProduct(1))
+                .thenReturn(new ReviewsResponse(4.3, 12L, List.of()));
 
-        mockMvc.perform(get("/api/review"))
+        mockMvc.perform(get("/api/products/1/reviews"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isEmpty());
+                .andExpect(jsonPath("$.averageRating").value(4.3))
+                .andExpect(jsonPath("$.reviewCount").value(12));
     }
 
     @Test
-    void GET_reviewById_ShouldReturn200_WhenFound() throws Exception {
-        when(reviewService.getReviewById(1)).thenReturn(mockReview);
+    void GET_productReviews_ShouldPassProductIdFromPathToService() throws Exception {
+        when(reviewService.getForProduct(42))
+                .thenReturn(new ReviewsResponse(0.0, 0L, List.of()));
 
-        mockMvc.perform(get("/api/review/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rating").value(5))
-                .andExpect(jsonPath("$.comment").value("Excellent phone!"));
+        mockMvc.perform(get("/api/products/42/reviews"))
+                .andExpect(status().isOk());
+
+        verify(reviewService).getForProduct(42);
     }
 
     @Test
-    void GET_reviewById_ShouldReturn404_WhenNotFound() throws Exception {
-        when(reviewService.getReviewById(99)).thenReturn(null);
+    void GET_productReviews_ShouldReturn404_WhenProductNotFound() throws Exception {
+        when(reviewService.getForProduct(99))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
 
-        mockMvc.perform(get("/api/review/99"))
+        mockMvc.perform(get("/api/products/99/reviews"))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void POST_review_ShouldReturn200_WhenCreated() throws Exception {
-        when(reviewService.createReview(any(CreateReviewDTO.class)))
-                .thenReturn(mockReview);
-
-        mockMvc.perform(post("/api/review")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(mockRequest)))
-                .andExpect(status().isOk());
+    void GET_productReviews_ShouldReturn400_WhenProductIdIsNotANumber() throws Exception {
+        mockMvc.perform(get("/api/products/abc/reviews"))
+                .andExpect(status().isBadRequest());
     }
 }

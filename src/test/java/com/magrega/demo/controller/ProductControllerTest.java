@@ -18,6 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -67,7 +68,7 @@ class ProductControllerTest {
         mockProductDTO.setPrice(new BigDecimal("999.99"));
         mockProductDTO.setIsAvailable(true);
         mockProductDTO.setQuantity(10);
-        mockProductDTO.setCategoryId(1);
+        mockProductDTO.setCategoryIds(Set.of(1));
     }
 
     @Test
