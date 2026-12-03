@@ -3,9 +3,11 @@ package com.magrega.demo.controller;
 import com.magrega.demo.dto.order.CreateOrderDTO;
 import com.magrega.demo.dto.order.UpdateOrderStatusDTO;
 import com.magrega.demo.filter.JwtAuthFilter;
+import com.magrega.demo.mapper.OrderResponseMapper;
 import com.magrega.demo.model.Order;
 import com.magrega.demo.model.enums.OrderStatus;
 import com.magrega.demo.model.enums.PaymentStatus;
+import com.magrega.demo.repository.ReviewRepo;
 import com.magrega.demo.service.JwtService;
 import com.magrega.demo.service.OrderService;
 import com.magrega.demo.service.UserService;
@@ -14,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -32,6 +35,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 
+@Import(OrderResponseMapper.class)
 @WebMvcTest(OrderController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class OrderControllerTest {
@@ -48,6 +52,9 @@ class OrderControllerTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private ReviewRepo reviewRepo;   // dependency of the real OrderResponseMapper
 
     @MockitoBean
     private JwtService jwtService;

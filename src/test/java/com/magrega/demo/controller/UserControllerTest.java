@@ -8,6 +8,7 @@ import com.magrega.demo.service.JwtService;
 import com.magrega.demo.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -20,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -163,20 +165,34 @@ class UserControllerTest {
     @Test
     void PUT_user_ShouldReturn200_WhenUpdated() throws Exception {
 
-
         doNothing()
                 .when(userService)
                 .updateUserById(any(User.class));
 
+        // "active" feeds the setter; "isActive" feeds the all-args constructor parameter
+        String body = """
+                {
+                  "id": "%s",
+                  "firstName": "Greg",
+                  "lastName": "Atemi",
+                  "email": "greg@systechafrica.com",
+                  "role": "USER",
+                  "active": true,
+                  "isActive": true
+                }
+                """.formatted(USER_ID);
 
         mockMvc.perform(put("/api/user")
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(mockUser)))
+                        .content(body))
                 .andExpect(status().isOk());
 
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userService).updateUserById(captor.capture());
 
-        verify(userService)
-                .updateUserById(any(User.class));
+        assertEquals(USER_ID, captor.getValue().getId());
+        assertEquals("Greg", captor.getValue().getFirstName());
+        assertEquals("greg@systechafrica.com", captor.getValue().getEmail());
     }
 
 

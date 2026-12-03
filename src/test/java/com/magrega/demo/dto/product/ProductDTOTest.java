@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,16 +37,21 @@ class ProductDTOTest {
     }
 
     @Test
-    void testSetAndGetCategoryId() {
-        productDTO.setCategoryId(4);
-        assertEquals(4, productDTO.getCategoryId());
+    void testSetAndGetCategoryIds() {
+        productDTO.setCategoryIds(Set.of(4, 7));
+        assertEquals(Set.of(4, 7), productDTO.getCategoryIds());
     }
 
     @Test
     void testSetAndGetPrice() {
-        BigDecimal price = new BigDecimal("89999.00");
-        productDTO.setPrice(price);
+        productDTO.setPrice(new BigDecimal("89999.00"));
         assertEquals(new BigDecimal("89999.00"), productDTO.getPrice());
+    }
+
+    @Test
+    void testSetAndGetCompareAtPrice() {
+        productDTO.setCompareAtPrice(new BigDecimal("99999.00"));
+        assertEquals(new BigDecimal("99999.00"), productDTO.getCompareAtPrice());
     }
 
     @Test
@@ -53,6 +59,20 @@ class ProductDTOTest {
         Date date = new Date();
         productDTO.setReleaseDate(date);
         assertEquals(date, productDTO.getReleaseDate());
+    }
+
+    @Test
+    void testSetAndGetImageUrl() {
+        productDTO.setImageUrl("http://img/s25.png");
+        assertEquals("http://img/s25.png", productDTO.getImageUrl());
+    }
+
+    @Test
+    void testSetAndGetReviewCountAndRating() {
+        productDTO.setReviewCount(12);
+        productDTO.setRating(new BigDecimal("4.3"));
+        assertEquals(12, productDTO.getReviewCount());
+        assertEquals(new BigDecimal("4.3"), productDTO.getRating());
     }
 
     @Test
@@ -85,13 +105,17 @@ class ProductDTOTest {
     }
 
     @Test
-    void testNullableStringFieldsDefaultToNull() {
+    void testNullableFieldsDefaultToNull() {
         assertNull(productDTO.getBrand());
         assertNull(productDTO.getName());
         assertNull(productDTO.getDescription());
         assertNull(productDTO.getPrice());
         assertNull(productDTO.getReleaseDate());
-        assertNull(productDTO.getCategoryId());
+        assertNull(productDTO.getCategoryIds());
+        assertNull(productDTO.getImageUrl());
+        assertNull(productDTO.getCompareAtPrice());
+        assertNull(productDTO.getReviewCount());
+        assertNull(productDTO.getRating());
     }
 
     @Test
@@ -105,6 +129,7 @@ class ProductDTOTest {
         dto1.setIsAvailable(true);
         dto1.setQuantity(50);
         dto1.setReleaseDate(date);
+        dto1.setCategoryIds(Set.of(1, 2));
 
         ProductDTO dto2 = new ProductDTO();
         dto2.setBrand("Apple");
@@ -113,6 +138,7 @@ class ProductDTOTest {
         dto2.setIsAvailable(true);
         dto2.setQuantity(50);
         dto2.setReleaseDate(date);
+        dto2.setCategoryIds(Set.of(1, 2));
 
         assertEquals(dto1, dto2);
         assertEquals(dto1.hashCode(), dto2.hashCode());
@@ -125,6 +151,17 @@ class ProductDTOTest {
 
         ProductDTO dto2 = new ProductDTO();
         dto2.setPrice(new BigDecimal("200.00"));
+
+        assertNotEquals(dto1, dto2);
+    }
+
+    @Test
+    void testNotEqualWhenCategoryIdsDiffer() {
+        ProductDTO dto1 = new ProductDTO();
+        dto1.setCategoryIds(Set.of(1));
+
+        ProductDTO dto2 = new ProductDTO();
+        dto2.setCategoryIds(Set.of(2));
 
         assertNotEquals(dto1, dto2);
     }
