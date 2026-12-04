@@ -24,8 +24,13 @@ spring:
 
 app:
   jwt:
-    secret: 2mY9QCxb4RVtIjJUyXdj2DeQNscx1YmAZ1i6pmZJ6V8=
-    expiration-ms: 1800000
+    secret: ${JWT_SECRET:2mY9QCxb4RVtIjJUyXdj2DeQNscx1YmAZ1i6pmZJ6V8=}
+    expiration-ms: ${JWT_EXPIRATION_MS:1800000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8081}
+    allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PATCH,PUT,DELETE,OPTIONS}
+    allowed-headers: ${CORS_ALLOWED_HEADERS:*}
+    allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
 
 logging:
   level:
