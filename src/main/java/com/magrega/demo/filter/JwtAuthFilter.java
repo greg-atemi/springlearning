@@ -28,8 +28,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     // ✅ This tells Spring to completely skip this filter for auth endpoints
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
         String path = request.getServletPath();
-        return path.startsWith("/auth/") || path.equals("/error");
+        return path.startsWith("/api/auth/") || path.equals("/api/auth") || path.equals("/error");
     }
 
     @Override
