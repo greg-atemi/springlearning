@@ -31,3 +31,4 @@ target
 
 #DevOps
 .env
+iac/terraform/.terraform
