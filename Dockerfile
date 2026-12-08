@@ -23,10 +23,10 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 # Copy the built .jar file from the builder stage
-COPY --from=builder /app/target/*.jar app/demo.jar
+COPY --from=builder /app/target/*.jar app/app.jar
 
 # Expose the port your application runs on
 EXPOSE 8080
 
 # Command to run the application
-ENTRYPOINT ["java", "-jar", "app/demo.jar"]
+ENTRYPOINT ["java", "-jar", "app/app.jar"]
