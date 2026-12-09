@@ -222,8 +222,8 @@ The Grafana dashboard also includes a VM metrics dashboard and a Logging dashboa
 ![img_1.png](img_1.png)
 
 To log in, user the following credentials:
-Username: admin
-Password NewStrongPassword
+Username: john.doe
+Password john.doe
 URL: http://35.205.161.233:3000/
 
 ## Task 8: Linux virtualization and hypervisor
