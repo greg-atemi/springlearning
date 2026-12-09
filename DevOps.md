@@ -1,17 +1,14 @@
 # DevOps Assignment documentation
 
 ## Task 1: Version Control System
-
-For version control, I used git. The code is stored at github
+For version control, I used git. The code is stored at GitHub
 
 For branching, I used gitflow branching strategy. This included the following branches
-
 - **Main branch** - This is the production branch
 - **Develop branch** - This is the dev branch which accumulates approved changes from issue branches
 - **Issue branches** - These are short-lived branches created to solve specific issues raised from projects window
 
 ## Task 2: Containerization with Docker
-
 My application has the following tiers
 
 - Frontend layer
@@ -19,7 +16,6 @@ My application has the following tiers
 - Database layer
 
 ### Frontend layer
-
 The Frontend layer is a React JS based application. The application is Dockerized and runs inside an Nginx container. It's code is available on the following repository. [https://github.com/greg-atemi/ecommerce-frontend](https://github.com/greg-atemi/ecommerce-frontend)
 
 The Frontend is running on the following URL: [http://35.205.161.233:8000/](http://35.205.161.233:8000/)
@@ -58,7 +54,6 @@ Application login page
 ![img_4.png](img_4.png)
 
 ### Backend layer
-
 The Backend layer is a Java Springboot based application. The application is Dockerized and runs inside an Eclipse JRE alpine container. It's code is available on the following repository. [https://github.com/greg-atemi/springlearning](https://github.com/greg-atemi/springlearning)
 
 The Backend is running on the following URL: [http://35.205.161.233:8088/](http://35.205.161.233:8088/)
@@ -101,11 +96,9 @@ ENTRYPOINT ["java", "-jar", "app/app.jar"]
 ```
 
 ### Database layer
-
 The Database layer is PostgresQL Relational database. The DB can be dockerized or deployed as bare metal. For this deployment, the database is non-dockerized
 
 ## Task 3: Cloud infrastructure
-
 The cloud platform used here is Google Cloud Platform. It consists of 2 VMs:
 
 - Application VM
@@ -137,30 +130,24 @@ The security groups include the following:
 - Rule 2: Deny all external traffic
 
 ### IP configuration
-
 The Database VM has no public IP
-
 - Private IP - 10.0.0.2
 
 The Application VM has both public IP and private IP
-
 - Private IP - 10.0.0.3
 - Public IP (Static) - 35.205.161.233
 
 ### Webserver configuration
-
 From the Frontend application above, the application already runs inside a web server (Nginx)
 
 ## Task 4: Cloud storage and networking
 
 ## Task 5: Infrastructure as code (IaC)
-
 Terraform was the tool of choice for IaC configuration. It was used in conjunction with Ansible. IaC configurations are located within the iac directory on the project root
 
 **AI disclaimer**: For this section AI assistance was used in troubleshooting the terraform and ansible syntax issues during setup
 
 ## Task 6: CI/CD pipeline with cloud integration
-
 CICD is embedded inside the project workflow. It works seamlessly with the gitflow branching strategy explained in Task 1
 
 The project has the following pipelines
@@ -202,7 +189,6 @@ This pipeline is triggered once a Pull request from develop to main has been mer
 The deployment is linked to the VM via gcloud and iam provisioners
 
 ## Task 7: Site reliability engineering (SRE)
-
 This includes monitoring and logging. The preferred tools here were
 
 - **Grafana** - For visualization
