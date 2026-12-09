@@ -221,6 +221,11 @@ The Grafana dashboard also includes a VM metrics dashboard and a Logging dashboa
 
 ![img_1.png](img_1.png)
 
+To log in, user the following credentials:
+Username: admin
+Password NewStrongPassword
+URL: http://35.205.161.233:3000/
+
 ## Task 8: Linux virtualization and hypervisor
 
 For this task, I preferred to use Oracle Virtual box. Inside the hypervisor, I set up an Ubuntu VM.
