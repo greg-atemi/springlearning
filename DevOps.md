@@ -51,6 +51,11 @@ EXPOSE 80
 
 ENTRYPOINT ["/docker-entrypoint.sh"]
 ```
+Application homepage
+![img_3.png](img_3.png)
+
+Application login page
+![img_4.png](img_4.png)
 
 ### Backend layer
 
@@ -217,3 +222,11 @@ The Grafana dashboard also includes a VM metrics dashboard and a Logging dashboa
 ![img_1.png](img_1.png)
 
 ## Task 8: Linux virtualization and hypervisor
+
+For this task, I preferred to use Oracle Virtual box. Inside the hypervisor, I set up an Ubuntu VM.
+The VM has SSH port open for local sessions
+
+The VM has the following resources:
+- **RAM** 2GB
+- **CPU** 2vCPUs
+- **Storage** 50GB
