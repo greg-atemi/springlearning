@@ -141,6 +141,13 @@ The Application VM has both public IP and private IP
 From the Frontend application above, the application already runs inside a web server (Nginx)
 
 ## Task 4: Cloud storage and networking
+On this section, I created a bucket in GCP
+I uploaded 3 images inside the bucket, the images have this kind of URLs
+- Public pre-authenticated URLs
+
+The pre-authenticated URLs are preferred because they prevent unauthorized access from an open public URL
+
+![img_5.png](img_5.png)
 
 ## Task 5: Infrastructure as code (IaC)
 Terraform was the tool of choice for IaC configuration. It was used in conjunction with Ansible. IaC configurations are located within the iac directory on the project root
