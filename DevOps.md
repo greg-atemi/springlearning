@@ -141,6 +141,13 @@ The Application VM has both public IP and private IP
 From the Frontend application above, the application already runs inside a web server (Nginx)
 
 ## Task 4: Cloud storage and networking
+On this section, I created a bucket in GCP
+I uploaded 3 images inside the bucket, the images have this kind of URLs
+- Public pre-authenticated URLs
+
+The pre-authenticated URLs are preferred because they prevent unauthorized access from an open public URL
+
+![img_5.png](img_5.png)
 
 ## Task 5: Infrastructure as code (IaC)
 Terraform was the tool of choice for IaC configuration. It was used in conjunction with Ansible. IaC configurations are located within the iac directory on the project root
@@ -211,6 +218,24 @@ To log in, user the following credentials:
 - Username: john.doe
 - Password john.doe
 - URL: http://35.205.161.233:3000/
+
+### Incident response procedures
+
+#### Alert: High CPU or Memory Usage
+
+**Severity:** Critical at > 80%
+**Meaning:** CPU or Memory on an instance VM has been above 80% for 5+ minutes.
+
+#### Triage steps
+1. Open the Grafana dashboard and check which VM and since when
+2. SSH in and run `top` to diagnose the process causing high CPU usage issue. At container level run 'docker stats'
+3. SSH in and run `free -h` for High RAM usage issue. At container level run 'docker stats'
+4. Check for a recent deployment or traffic spike
+
+#### Common causes and fixes
+- Runaway process: restart the service (`systemctl restart <svc>`)
+- Traffic spike: scale out or enable rate limiting
+- Bad deployment: a container is in a state of constant restart loop
 
 ## Task 8: Linux virtualization and hypervisor
 
